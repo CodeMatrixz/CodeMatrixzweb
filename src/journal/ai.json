@@ -1,0 +1,173 @@
+[
+  {
+    "slug": "ai-agent-permissions",
+    "title": "How much access should a support agent have?",
+    "deck": "A routine delivery change shows why an AI agent needs a clear limit on what it can do, for whom and for how long.",
+    "sections": [
+      {
+        "heading": "One message, three possible changes",
+        "paragraphs": [
+          "A message reaches the support desk on Friday afternoon. A customer writes, “We’re moving next week. Please make sure my replacement laptop goes to our new office.” The support agent has a tracking number, a confirmed order and a useful AI assistant. In a few seconds, the assistant finds the shipment and suggests an address update. The employee clicks approve.",
+          "On Monday, a warehouse manager asks why every open order for that customer now points to a different city. The assistant used the account address because the shipping system had already locked the original delivery. Updating the account was the only way it could find to complete the request.",
+          "The customer had asked about one laptop. The software could edit a shipment, change a saved address or rewrite defaults for the whole account. Each option looked plausible in isolation. The person approving the change never saw which one the assistant chose.",
+          "That gap between a reasonable request and a specific action is one of the hardest design problems in agent software. Resolving it takes work from the people who understand the business as well as the engineers who build the integration."
+        ]
+      },
+      {
+        "heading": "Give the task a boundary",
+        "paragraphs": [
+          "Ask a support lead to describe what a new employee should be allowed to do during this call. They might say that the employee can see the order, confirm the customer’s identity, check whether the carrier accepts changes and prepare a request. If the parcel has shipped, someone on the logistics team needs to take over.",
+          "That description gives the engineering team a useful starting point. The assistant can receive access to the relevant order for the duration of the case. A separate service can check whether the specified parcel is eligible for an address change. An account update remains outside that task even if the employee normally has permission to make one.",
+          "A small design choice helps here. Give the assistant a tool that accepts a shipment number and a proposed destination. The shipping application already knows how to check the shipment’s current state. Let it enforce those rules every time a change arrives, including requests from the assistant.",
+          "This approach takes more planning than connecting a general editing tool. It also gives a product manager a concrete question to answer when adding a feature. Which new business action are we ready to delegate?"
+        ]
+      },
+      {
+        "heading": "Make the approval worth reading",
+        "paragraphs": [
+          "An approval screen has a limited attention budget. Spend it on the information that could change someone’s decision. For the laptop, show the parcel number, the old and new destinations, the expected delivery date and the number of other shipments affected. Make any additional charge visible before the employee confirms.",
+          "Now consider what happens if the carrier collects the package while the employee is reading. The proposal may have been valid when the screen opened. Before applying it, check the current record against the version that the employee reviewed. If the circumstances have changed, explain what happened and offer a fresh choice.",
+          "A useful exercise is to show the confirmation screen to a colleague who missed the original conversation. Ask which records will change, which will stay as they are and what the customer will see. If the colleague needs to read the entire chat to answer, the screen has left too much work to the reader.",
+          "Reserve these interruptions for decisions where a person can usefully intervene. Asking staff to approve every order lookup gives them a strong incentive to click through the one question that really matters."
+        ]
+      },
+      {
+        "heading": "Follow the work across systems",
+        "paragraphs": [
+          "A support ticket might pass through a chat application, an order service, a carrier portal and an email provider. Each can record its own version of a successful operation. Reconstructing the customer’s experience requires a way to connect those events.",
+          "Give the case a reference that travels with each request. Record which employee initiated the task, which software acted, the scope of the approval and the outcome reported by the receiving service. Keep private address details in the systems that need them. A support timeline can often point to a protected record instead of copying its contents into another log.",
+          "One especially useful status is “awaiting confirmation.” Suppose the carrier accepts a change just before the network connection drops. The assistant should be able to look up that request before trying again. A second submission could create another charge or a conflicting instruction.",
+          "The identity question remains open across organisations. In 2026, the National Cybersecurity Center of Excellence at NIST invited input on how identity and authorisation practices should apply to software agents. For a product team, a practical starting point is to find out where its own ability to trace an action ends."
+        ]
+      },
+      {
+        "heading": "Rehearse a refusal before launch",
+        "paragraphs": [
+          "Take a handful of fictional tickets into a test environment. Include the easy case, a parcel already on the road, a customer with two active orders and a request that changes halfway through the conversation. Ask the support team to write down the expected outcome before running the assistant.",
+          "For each case, check the actual order records and the message sent to the customer. Give credit when the assistant stops at the right moment, leaves the record untouched and hands a clear explanation to a colleague. Count unnecessary escalations as well. They reveal places where a narrower tool or better information could let the assistant finish safely.",
+          "The Friday ticket has a perfectly useful outcome even when the address cannot change immediately. The customer gets a clear update, logistics receives the tracking number and the remaining orders keep their original destinations. That is a much better definition of success than a green tick beside “address updated.”"
+        ]
+      }
+    ],
+    "sources": [
+      {
+        "title": "NIST NCCoE · Identity and authority of software agents",
+        "url": "https://www.nccoe.nist.gov/news-insights/new-concept-paper-identity-and-authority-software-agents"
+      }
+    ]
+  },
+  {
+    "slug": "when-ai-cites-old-information",
+    "title": "Why AI search keeps finding last year’s policy",
+    "deck": "A support chatbot can quote a real policy and still mislead a customer if it picks the wrong edition.",
+    "sections": [
+      {
+        "heading": "The answer that passes a quick inspection",
+        "paragraphs": [
+          "“Can I still return this?” A shopper bought a pair of headphones on 28 March and opened a support chat on 12 April. Suppose the retailer shortened its return window from thirty days to fourteen on 1 April. The change applies to purchases made from that date. A confident chatbot says the shopper is a day too late.",
+          "The link beneath the answer opens the retailer’s current returns policy. The document is authentic, the quoted sentence is accurate and the arithmetic checks out. Even a careful reviewer could mark the response as correct. The shopper, meanwhile, still has time to return the headphones under the original terms.",
+          "For teams building AI search, this is an uncomfortable kind of error. The system can do everything the demonstration promised, including showing its sources, while missing the one detail that determines the outcome. Which date governs the decision?"
+        ]
+      },
+      {
+        "heading": "Why old documents keep winning",
+        "paragraphs": [
+          "A common way to build a support assistant is to search a company’s documents for passages related to a question and give those passages to a language model. Engineers call this retrieval-augmented generation, or RAG. It lets the assistant consult company material that may have changed since the model was trained.",
+          "A search engine has plenty of reasons to favour an older passage. A retired help article might use the exact words a customer typed. It may contain more examples than the replacement. A training guide copied from it might repeat the same deadline in three places. A model presented with all four passages might take that repetition as agreement.",
+          "Research presented at ACL in 2025 explored this problem using a benchmark called HoH. In the researchers’ experiments, older material could lead models astray even when the correct, current information was available alongside it. That finding makes a useful test for a company search system. What happens when the right answer has to compete with a convincing alternative?",
+          "For the headphones, both policy editions deserve to stay in the library. Deleting the old article would make the March purchase harder to resolve. The challenge is choosing the edition that applies to the order."
+        ]
+      },
+      {
+        "heading": "Give each policy a calendar",
+        "paragraphs": [
+          "Start by looking at how a policy reaches the search system. A merchandising manager might approve new terms in February, publish them in March and put them into effect in April. Someone could correct a spelling mistake in June. A search index that sorts by last edit sees June as the most important date.",
+          "For each edition, record when it begins to apply, when it stops applying and which event determines eligibility. A return window might depend on the purchase date or the delivery date. A subscription change might take effect at the next renewal. Those are business rules that a policy owner can confirm.",
+          "Keep that information attached to the passages the assistant reads. When a long document is split into smaller pieces, a paragraph about headphones can easily lose a heading that says “Online orders placed before April.” A search result that includes its heading, region and effective period gives the assistant a much better chance of choosing correctly.",
+          "Where the application already holds a verified order date, use it to narrow the search. Where the date is missing, ask the shopper one short question. A customer who has already signed in and selected an order should rarely have to provide the same information twice."
+        ]
+      },
+      {
+        "heading": "Test the day everything changed",
+        "paragraphs": [
+          "Build a small set of questions around the boundary between the two policies. Use an order placed the day before the change, another placed on the day it starts and a third with no purchase date. Keep the product and question identical. Decide in advance which document should support each answer.",
+          "Now add the old training guide, a draft of next month’s policy and an archived article that ranks well in search. Run the questions again. If a new document changes the outcome, save the exact passages the assistant received. They can tell you where the failure began.",
+          "Try the same questions in the language customers actually use. “I ordered it last month” and “It arrived yesterday” refer to different events, even when both appear in the same message.",
+          "If the right edition never appeared, investigate search filters, indexing and publication. If the right passage arrived without its heading, inspect how the document was divided. If the model saw both editions with complete dates and still picked the wrong one, move the date comparison into the application and pass it the eligible policy.",
+          "A useful scorecard tracks three results separately. Did the search find the applicable edition? Did the answer use it accurately? Did the assistant ask for clarification when a necessary detail was missing? Each result points to a different owner and a different fix."
+        ]
+      },
+      {
+        "heading": "Make publishing part of the product",
+        "paragraphs": [
+          "When a policy editor clicks publish, the work continues. The index needs to receive the approved edition, retire any replaced passages from ordinary searches and preserve older material for historical questions. An editor should be able to see when those steps finish.",
+          "Give that editor a preview with a few representative orders. A simple side-by-side view can show what customers with March and April purchases will hear. If the results disagree with the intended policy, the editor has a specific problem to raise before support chats start arriving.",
+          "For the original shopper, a good reply might read, “Your order was placed on 28 March, so the thirty-day return window applies. You can still start a return.” A link to the relevant edition lets the shopper check the reasoning. The date in that sentence does more for trust than a long list of sources at the bottom of the chat."
+        ]
+      }
+    ],
+    "sources": [
+      {
+        "title": "ACL 2025 · HoH research on outdated information in retrieval-augmented generation",
+        "url": "https://aclanthology.org/2025.acl-long.301/"
+      }
+    ]
+  },
+  {
+    "slug": "ai-code-review-bottleneck",
+    "title": "Why faster AI coding can slow down releases",
+    "deck": "When AI speeds up the first draft, teams need a better way to decide which changes deserve a reviewer’s closest attention.",
+    "sections": [
+      {
+        "heading": "A busy Monday with nothing ready to ship",
+        "paragraphs": [
+          "It’s Monday morning and twelve code changes are waiting for your review. A few months ago, your team would have spent most of the week writing them. Now a coding assistant has updated a reporting screen, added export options, rewritten tests and cleaned up a library that several other products use.",
+          "One request looks especially promising. A customer wants to download the orders visible on a dashboard. The new button works, the sample file opens and the automated checks are green. You are about to approve it when a colleague asks whether “visible” means the current page or every result that matches the filters.",
+          "Suddenly the work stretches into the afternoon. The designer expected the current page. The account manager promised the entire filtered list. The generated tests quietly assumed the first interpretation. A feature that took minutes to draft needs a decision from three people before anyone can judge whether the code is correct.",
+          "That is one way an organisation can generate more software and still keep customers waiting. The first draft became cheaper. The time it takes to resolve an ambiguous promise stayed exactly the same."
+        ]
+      },
+      {
+        "heading": "Look inside the waiting time",
+        "paragraphs": [
+          "A pull request is a proposal to merge a change into a shared codebase. The elapsed time on that proposal includes several different activities. It can sit untouched overnight, spend twenty minutes under close inspection and then wait two days for an answer about product behaviour. A single average hides all three.",
+          "Take the last ten changes that reached customers. For each one, write down when it was ready for review, when someone first examined it, when the team settled the last open question and when it shipped. Ask the people involved where they lost time. A timestamp tells you very little about why someone had to stop.",
+          "There is an interesting warning in a 2026 preprint by Haoran Yu and colleagues. In their study of repeat reviewers working with AI agent contributions on GitHub, approvals became more common while delays grew and inline comments declined. Those observations cannot tell us how carefully any individual read a particular change. They do give teams a reason to question what a rising approval rate means.",
+          "A team with a long wait before first review might need someone on rotation. A team that starts quickly and stalls after one question has a different problem. It may be asking engineers to settle product decisions inside a code review."
+        ]
+      },
+      {
+        "heading": "Write the example before the implementation",
+        "paragraphs": [
+          "Return to the export button. Give the dashboard a fictional set of 240 orders. A filter leaves 63 matches and the first page displays 25. Ask the person requesting the feature how many rows the file should contain. The answer fits on a sticky note.",
+          "Suppose they choose 63. Follow with a second question. If the user selects three rows, does the same button now export three? A quick sketch of the button label and its position might settle that faster than another paragraph of requirements. “Export 63 matches” gives the customer a preview of the result.",
+          "Save these examples alongside the proposed change. The coding assistant can use them to prepare tests. The reviewer can compare the actual download against the agreed result. A future colleague who inherits the screen can see why the behaviour was chosen.",
+          "The most valuable example is often one the original author missed. Invite someone from support to bring a case they have seen before, such as a customer who changes filters while a large export is still running. Decide which set of results the file should contain and how the customer will recognise it."
+        ]
+      },
+      {
+        "heading": "Give reviewers a smaller decision",
+        "paragraphs": [
+          "An AI assistant may notice an opportunity to simplify the shared library while it works on the export. That cleanup could be worthwhile. Combining it with a customer-facing change makes the reviewer reason about two different sets of consequences at once.",
+          "Put the library work in a separate proposal with its own examples and owner. Keep the export change together with the tests and interface text needed to understand it. A reviewer should be able to explain the customer outcome and the main risk in a short conversation.",
+          "Ask the author to attach evidence that would be expensive for someone else to reproduce. For the dashboard, that could be a small sample file, a screenshot showing the active filters and a note on what happens if the download fails. Use synthetic records so the review stays free of customer data.",
+          "Automated tools can take the first pass at mechanical checks and surface missing tests. Give a person familiar with the product responsibility for the decision that remains. Someone still has to notice when a perfectly consistent implementation delivers a surprising experience."
+        ]
+      },
+      {
+        "heading": "Try a two-week experiment",
+        "paragraphs": [
+          "Pick one team and agree on a limit for changes waiting for review. When the queue reaches that limit, an author can help reproduce an issue, clarify an example or pair with a reviewer before starting another feature. Protect a short review window each day so everyone knows when a decision is likely.",
+          "Track how long a typical change takes to reach customers and how long the slowest ones wait. Keep an eye on work reopened after release, too. A faster review that pushes unresolved questions into the support queue costs the business time somewhere else.",
+          "At the end of the trial, read through two changes that moved smoothly and two that got stuck. Ask which piece of evidence or which early conversation would have saved the most time. Keep the practices that made those decisions easier. In the case of the export button, the best investment might be the minute someone spent writing down three numbers before the first line of code."
+        ]
+      }
+    ],
+    "sources": [
+      {
+        "title": "Yu and colleagues · Habituation at the Gate, 2026 preprint",
+        "url": "https://arxiv.org/abs/2606.22721"
+      }
+    ]
+  }
+]

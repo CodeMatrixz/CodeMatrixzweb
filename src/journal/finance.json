@@ -1,0 +1,227 @@
+[
+  {
+    "slug": "payment-retries",
+    "title": "Did the payment go through?",
+    "deck": "A checkout timeout leaves the customer, the warehouse and the finance team with different versions of the same order.",
+    "sections": [
+      {
+        "heading": "The five seconds after checkout",
+        "paragraphs": [
+          "A customer orders a replacement screen for a phone. They press Pay and watch a spinner. Their bank sends an alert for ₹4,800. Then the shop displays a red banner asking them to try again. The customer has a simple question. If they press the button twice, will they pay twice?",
+          "",
+          "The shop has a surprisingly hard time answering. Its server sent a payment request and stopped waiting after five seconds. The provider might still be processing the request. A successful response might have disappeared on the way back. The bank alert could reflect a temporary hold. None of these observations alone gives the warehouse a reliable reason to ship a screen.",
+          "",
+          "A checkout team can start by giving that uncertainty a place in the order history. Call the attempt “Checking payment” and record when the check began. Keep the basket attached to the order and offer a link the customer can revisit after closing the tab. This seems like a small change in copy. It forces a much bigger decision about who will finish checking when the browser goes away."
+        ]
+      },
+      {
+        "heading": "Give each attempt a lasting identity",
+        "paragraphs": [
+          "In our example, order 814 has one screen, one delivery address and a total of ₹4,800. Before talking to the payment provider, the shop saves a payment attempt against that order. This record gets its own identifier. A worker that restarts after a crash can look up the attempt and see exactly what the shop meant to request.",
+          "",
+          "Many payment APIs accept an idempotency key, a label that helps the provider recognise another delivery of the same operation. Stripe’s guidance on network errors illustrates why the details matter. The behaviour of repeat requests depends on the API version and the period for which the provider remembers the key. Engineers need to check both before deciding how long a background worker can keep retrying.",
+          "",
+          "Now suppose the customer opens a second tab. If each tab quietly creates a different attempt, both requests could look legitimate to the provider. The shop needs a rule for simultaneous requests on its side too. One approach lets the second tab retrieve the existing pending attempt. Both tabs then show the same order history, even if the first tab never receives its response."
+        ]
+      },
+      {
+        "heading": "Follow the events out of order",
+        "paragraphs": [
+          "The next morning, an engineer reconstructs the incident. At 10.01 the checkout service asked for payment. At 10.02 a background notification reported success. At 10.03 a delayed message arrived saying processing had begun. A system that always displays the latest arrival would send a paid customer back to the waiting screen.",
+          "",
+          "A better event history preserves both when a change happened and when the shop heard about it. The team can define which events advance an attempt and which ones call for a fresh status check. Where two messages conflict, a worker can consult the provider’s current record and flag the case if it still cannot establish an outcome.",
+          "",
+          "The warehouse introduces a second opportunity for duplication. A provider notification might reach the shop several times. A customer might also reload the confirmation page while a worker is updating the order. All three routes can converge on a single dispatch request, identified by the order and shipment. A warehouse that has already accepted that request should be able to tell the shop what happened to it."
+        ]
+      },
+      {
+        "heading": "Explain the deposit to finance",
+        "paragraphs": [
+          "By Friday the customer has their screen. Finance sees a deposit of ₹46,000 covering a group of orders. How does anyone know that order 814 was included? Searching the bank statement for ₹4,800 will get them nowhere.",
+          "",
+          "Take a simplified batch containing ten charges of ₹4,800 each. Subtract a ₹1,400 partial refund on another order and ₹600 in total fees. The net deposit is ₹46,000. Those figures are illustrative. The useful part is the trail from each individual charge through its adjustments to a payout identifier and finally to a bank entry.",
+          "",
+          "Stripe’s automatic payout report, for example, groups charges, refunds and fees by payout. The date a payout affects the provider balance can differ from the date a bank credits it. A useful reconciliation screen shows both dates and separates money still in transit from amounts that genuinely fail to match.",
+          "",
+          "Give the analyst a way to open the payout, select a charge and return to the original order. The same trail should work in reverse when customer support starts with an order number."
+        ]
+      },
+      {
+        "heading": "Rehearse an unanswered request",
+        "paragraphs": [
+          "A useful release exercise starts with a test payment that succeeds at the provider while the shop misses the response. Ask a colleague to play the customer. Let them refresh, reopen the basket and contact support. Give another colleague only the tools a support agent would normally have.",
+          "",
+          "Can the agent identify the unresolved attempt without asking for a screenshot of a bank alert? Can they tell the customer when someone will check again? If the provider remains unavailable for an hour, whose queue contains the case, and what happens to the reserved stock?",
+          "",
+          "Run the exercise a second time with a delayed success arriving after the reservation expires. The team now has to decide whether it can still supply the item, how to notify the customer and who owns any refund. Software can surface each fact without pretending those commercial decisions are automatic.",
+          "",
+          "After release, track how long attempts remain unresolved, how often customers open another attempt and how many settled payments lack an order match. Those three measures reveal different gaps. A customer can forgive a short wait much more easily when the shop remembers the order and follows through."
+        ]
+      }
+    ],
+    "sources": [
+      {
+        "title": "Stripe — Advanced error handling",
+        "url": "https://docs.stripe.com/error-low-level"
+      },
+      {
+        "title": "Stripe — Payout reconciliation report",
+        "url": "https://docs.stripe.com/reports/payout-reconciliation"
+      }
+    ]
+  },
+  {
+    "slug": "authorised-payment-scams",
+    "title": "When the right person approves the wrong payment",
+    "deck": "A changed supplier account shows how payment software can give people a meaningful chance to pause, check and report a suspicious request.",
+    "sections": [
+      {
+        "heading": "A familiar invoice with one change",
+        "paragraphs": [
+          "The invoice is for a delivery that really happened. The amount agrees with the purchase order. A finance coordinator recognises the supplier, the project and the manager who signed for the goods. Only the bank details have changed. The coordinator updates the supplier record, approves the invoice and signs in to authorise the transfer.",
+          "",
+          "Imagine that the change request was fraudulent. The person moving the money had every right to make a payment. They were mistaken about where the money would go. This is the difficulty behind an authorised push payment scam, often shortened to APP. A person can complete every identity check while acting on a false belief.",
+          "",
+          "For a software team, the interesting moment occurred well before the final payment screen. Someone decided that a new destination belonged to a familiar supplier. Where did the application record the basis for that decision? Could the next person see what changed? Would they know how to put just this invoice aside while the rest of the batch went through?",
+          "",
+          "Walk through the incident from the coordinator’s desk and a different set of design priorities emerges."
+        ]
+      },
+      {
+        "heading": "Put the change beside the decision",
+        "paragraphs": [
+          "Open a typical batch approval screen. A manager might see a supplier name, an invoice reference and a total. Each field looks familiar. The account update may be buried in another part of the application, several screens away from the decision that gives it financial consequences.",
+          "",
+          "A more useful approval view could say, “First payment to this account. The supplier’s payment details changed on Tuesday.” Show the masked account endings side by side, with the change time and the role that entered it. A reviewer who needs more detail can open the change record within their existing permissions.",
+          "",
+          "There is a subtle timing issue here. Suppose a manager reviews a batch in the morning and someone edits a supplier record at lunch. Which version will the payment file use? An approval tied to the reviewed destination gives the system a clear answer. If the destination changes before release, the affected item can return to review.",
+          "",
+          "Teams can test this with two colleagues using separate sessions. Watch what each person sees after the edit. A small timestamp hidden in a history tab is easy to overlook during a busy payment run."
+        ]
+      },
+      {
+        "heading": "Explain what a name match means",
+        "paragraphs": [
+          "The UK Payment Systems Regulator describes Confirmation of Payee as an account name check that helps reduce mistaken transfers and some kinds of APP fraud. That description gives product designers a useful boundary for the words they put beside the result.",
+          "",
+          "Consider two possible messages. One says “Verified supplier”. The other says “The account name matches the name you entered”. The first invites the reader to infer that somebody verified the supplier relationship, the request and the invoice. The second describes a specific comparison. That distinction matters if a person was persuaded to enter the name of a different business.",
+          "",
+          "The application can present several pieces of information together. The account name matched. The destination is new for this supplier. The independent review is pending. These statements can all be true on the same screen.",
+          "",
+          "An accessibility check helps here too. Read the page aloud without mentioning its colours or icons. Can a listener tell which checks finished, which remain open and what they can do next? A green tick by itself leaves too much room for interpretation."
+        ]
+      },
+      {
+        "heading": "Make a pause useful",
+        "paragraphs": [
+          "Picture the coordinator at the end of a shift with thirty invoices waiting. A generic warning tells them to take care. The only buttons are Continue and Cancel. Cancelling throws away the batch, and the warning gives no indication of how to resolve the concern. The interface has made continuing the easiest way to keep working.",
+          "",
+          "Now give the coordinator a “Hold this invoice” action. The remaining items stay available for review. A colleague receives a short task that identifies the changed field and points to the organisation’s established supplier contact record. A team can design this step around its own independent confirmation process.",
+          "",
+          "Give the hold a visible owner and a review time. Record the outcome in a form that another reviewer can understand, with access limited to people handling the case. A legitimate supplier who recently moved banks also benefits from a clear way to resolve a delay.",
+          "",
+          "Measure how many held items return to the queue without an explanation. That number can expose an awkward handoff even when every individual screen appears to work."
+        ]
+      },
+      {
+        "heading": "Follow the report back to the product",
+        "paragraphs": [
+          "What happens if the coordinator notices the problem after release? Put a plainly labelled reporting route beside the transaction. It can surface the reference, time, amount and destination already known to the application, together with the organisation’s official escalation options. Make clear whether a report has been received and whether any action on the transfer is confirmed.",
+          "",
+          "The support team needs room for uncertainty. An initial suspicion, a confirmed scam and a commercial dispute are different outcomes. Record when each assessment was made. A case might change category as more evidence appears, and analysts should be able to reconstruct the earlier view.",
+          "",
+          "The UK regulator’s public reimbursement dashboard illustrates how definitions affect comparisons. It distinguishes claim populations and explains why some reporting periods are difficult to compare. Internal teams face a similar problem when they change who can report an incident or what counts as a confirmed case.",
+          "",
+          "Review a sample of genuine changes alongside reported scams. Ask where staff first had enough context to question the destination and whether the product gave them a workable next step. That is a much more revealing conversation than counting how many people clicked a warning."
+        ]
+      }
+    ],
+    "sources": [
+      {
+        "title": "UK Payment Systems Regulator — APP scams reimbursement dashboard",
+        "url": "https://www.psr.org.uk/information-for-consumers/app-scams-reimbursement-dashboard/"
+      },
+      {
+        "title": "UK Payment Systems Regulator — Confirmation of Payee",
+        "url": "https://www.psr.org.uk/publications/policy-statements/ps262-specific-direction-17-confirmation-of-payee-removing-the-expiry-date/"
+      }
+    ]
+  },
+  {
+    "slug": "cross-border-payment-data",
+    "title": "Why cross-border payments leave invoices open",
+    "deck": "An international transfer can reach the right bank account and still leave the supplier chasing payment when invoice details disappear along the way.",
+    "sections": [
+      {
+        "heading": "Two invoices and one mysterious deposit",
+        "paragraphs": [
+          "A manufacturer in Madurai sends two invoices to an overseas distributor. One covers a batch of components. The other covers replacement parts. The distributor pays both in a single international transfer and enters the two invoice numbers into its accounting software. A few days later, a reminder goes out asking the distributor to settle both bills.",
+          "",
+          "In this example, the manufacturer has already received the money. The statement shows a payment from the distributor’s parent company, with a shortened reference and a small difference between the amount expected and the amount credited. The accounting system has placed the deposit in a queue for someone to identify.",
+          "",
+          "Ask the distributor when the payment finished and they might point to the confirmation in their banking portal. Ask the manufacturer and they might choose the moment the deposit became available. The accounts team has another milestone in mind. They need to close the invoices and stop the reminder.",
+          "",
+          "That last mile deserves more attention when teams build international payment software. A successful transfer can still generate hours of avoidable work for both parties."
+        ]
+      },
+      {
+        "heading": "A shared format leaves room for differences",
+        "paragraphs": [
+          "ISO 20022 gives financial institutions a common vocabulary for messages. Think of the difference between a box labelled “Details” and a set of named fields for parties, amounts and references. A receiving application has a much better chance of recognising an invoice number if the sender can label it as one.",
+          "",
+          "There is still a practical question at every handoff. Which fields does this participant accept, which does it preserve, and which will a business customer actually see in an export? Two applications can support the same messaging standard and offer very different answers.",
+          "",
+          "The Committee on Payments and Market Infrastructures has published updated guidance on using ISO 20022 data consistently across borders. The work highlights how differences in implementation can limit the benefits of a common standard. Its monitoring research also shows that jurisdictions are starting from different positions as they modernise payments.",
+          "",
+          "For the manufacturer, a useful first step is to obtain a sample of the report that actually feeds the accounting system. A portal may display both invoice numbers while a scheduled export carries only a short description. That observation can narrow the investigation to one connection."
+        ]
+      },
+      {
+        "heading": "Trace a reference from screen to statement",
+        "paragraphs": [
+          "Start with a fictional transfer in a test environment. Give each invoice a recognisable reference, such as PARTS-2041 and PARTS-2042. Ask the distributor’s software team to show where each value sits in its payment instruction. Then follow the same values through the bank’s acknowledgement, the information available to the recipient and the final accounting import.",
+          "",
+          "At each point, record the name of the field, how many values it can hold and how it handles length limits. Mark any stage the team cannot observe. An unknown step gives a partner a concrete question to answer during integration testing.",
+          "",
+          "Suppose the first export joins both references into a single line. The next system retains only the first part of that line. A matching rule could now close one invoice and leave the remainder as an unexplained credit. Matching solely on the payer name also fails because the parent company pays on behalf of several distributors.",
+          "",
+          "A team might arrange a separate remittance notice that links both invoice allocations to the payment reference. Test whether that linking reference survives the trip before relying on it. A record that arrives early also needs somewhere to wait until the deposit appears."
+        ]
+      },
+      {
+        "heading": "Account for the difference in amount",
+        "paragraphs": [
+          "Now take an illustrative payment of 10,000 currency units covering invoices of 6,000 and 4,000. The supplier sees a credit of 9,980 in the same currency. Someone suggests automatically writing off differences under 25 units to clear the queue.",
+          "",
+          "Before changing the matching rule, look at what the system knows. Is there a documented charge of 20 units? Did the payer apply a credit note? Could part of the amount have been withheld for a reason described in the remittance notice? Each possibility leads to the same arithmetic and a different explanation.",
+          "",
+          "A useful review screen puts the instructed amount, credited amount, currencies, documented charges and invoice allocations beside each other. It identifies the source of each value. If a conversion took place, the reviewer also needs to see which amounts the quoted rate relates to and when that quote applied.",
+          "",
+          "Keep a difference visible until the team has evidence for how to classify it. A later adjustment can then be traced to a specific decision, even if the original reviewer is unavailable."
+        ]
+      },
+      {
+        "heading": "Test the route that customers actually use",
+        "paragraphs": [
+          "Before launch, choose one combination of sending bank, receiving bank, currency and reporting channel. Run a single invoice, a combined payment, a partial payment and a return. Include two different transfers for the same amount on the same day. Ask the receiving team to complete its normal close using only the records it would have in production.",
+          "",
+          "Watch for the places where a person copies information from an email, asks a colleague to translate a description or opens a second portal to retrieve a missing reference. Each workaround reveals a dependency that a successful message validation may never expose.",
+          "",
+          "Record how long deposits wait for allocation and how often staff must contact the payer. Compare those figures by payment route. A delay concentrated in a single export format may deserve priority over a much larger project to replace the entire matching engine.",
+          "",
+          "For the Madurai manufacturer, the most telling acceptance test comes at the next reminder run. Both invoices should show how they were settled, any difference should have an explanation, and the distributor should receive an accurate account of what remains due."
+        ]
+      }
+    ],
+    "sources": [
+      {
+        "title": "CPMI — Harmonised ISO 20022 data requirements for enhancing cross-border payments",
+        "url": "https://www.bis.org/publications/harmonised-iso-20022-data-requirements-enhancing-cross-border-payments-updated-report"
+      },
+      {
+        "title": "BIS — Insights from the 2025 cross-border payments monitoring survey",
+        "url": "https://www.bis.org/publications/cpmi-brief-13-enhancing-cross-border-payments-step-step-insights-2025-monitoring-survey"
+      }
+    ]
+  }
+]

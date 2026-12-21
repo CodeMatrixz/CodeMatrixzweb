@@ -1,0 +1,70 @@
+.technology {
+ --mint:#52f2cf;--rule:1px solid #33978955;
+ color:#eefffc;position:relative;isolation:isolate;overflow:hidden;
+ background:url(/_preview/home-stream.svg) center top/100% 960px repeat-y,
+ radial-gradient(circle,#58eacd21 1px,transparent 1.2px) center/26px 26px,
+ radial-gradient(ellipse 52% 480px at 12% 68%,#08352e,transparent),
+ linear-gradient(110deg,#051915,#040d0f 48%,#07221d);
+ padding:80px 0 0;
+}
+.technology::before,.technology::after {
+ content:"";position:absolute;z-index:-1;pointer-events:none;
+ width:82vw;height:850px;right:-15vw;top:0;
+ background:radial-gradient(ellipse closest-side,#0bb69952,transparent);
+}
+.technology::after {top:auto;bottom:-380px;right:22vw}
+.technology section {width:min(86%,1216px);margin:auto;padding:clamp(64px,7vw,110px) 0}
+.technology section+section {border-top:var(--rule)}
+.technology .tech-hero,.applications,.tech-end {display:grid;align-items:center;grid-template-columns:1.1fr 1fr;gap:4%}
+.technology .tech-hero {min-height:min(720px,78svh)}
+.technology small,.example b {display:block;color:var(--mint);font:600 .82rem/1.5 ui-monospace,monospace;letter-spacing:.105em;text-transform:uppercase}
+.technology h1,.technology h2 {font-weight:700;letter-spacing:-.055em;line-height:1.04;text-wrap:balance}
+.technology h1 {font-size:clamp(44px,6.25vw,92px);margin:20px 0 24px}
+.technology h2 {font-size:clamp(34px,4vw,62px)}
+.technology em {color:var(--mint);font-style:normal}
+.technology p {color:#bdd4cf;line-height:1.7;font-size:clamp(16px,1.17vw,18px);max-width:52ch}
+.tech-hero p {font-size:clamp(17px,1.38vw,21px)}
+.tech-button {display:inline-flex;align-items:center;gap:28px;background:var(--mint);color:#031a17;padding:14px 25px;border-radius:48px;font-weight:700;margin-top:32px;transition:background .25s}
+.tech-button span {font-size:22px;line-height:1}
+.tech-button:hover {background:#a7ffeb}
+.tech-art {width:100%;display:block;overflow:visible}
+.signal {stroke-dasharray:14 12}
+.applications {grid-template-columns:2fr 3fr;align-items:start}
+.applications details {border-bottom:var(--rule)}
+.applications summary {display:flex;gap:20px;align-items:center;font-weight:600;font-size:clamp(19px,1.8vw,28px);cursor:pointer;padding:20px 0;line-height:1.25}
+.applications details:first-child summary {padding-top:4px}
+.applications summary::-webkit-details-marker {display:none}
+.applications summary::after {content:"+";margin-left:auto;color:var(--mint)}
+.applications details[open] summary::after {content:"−"}
+.applications summary:hover {color:var(--mint)}
+.applications p {padding:0 0 26px 39px}
+.example h2 {margin:16px 0 48px}
+.example ol {display:grid;grid-template-columns:repeat(3,1fr);gap:5%;list-style:none;padding:0}
+.example li {border-top:1px solid #47dabc80;padding-top:24px}
+.example b {margin-bottom:16px}
+.tech-end>a {justify-self:end;font-size:clamp(21px,2vw,32px);font-weight:600}
+.tech-end>a:hover {color:var(--mint)}
+.tech-end small {margin-bottom:10px}
+@media(max-width:800px){
+ .technology {padding-top:68px}
+ .technology .tech-hero,.applications,.example ol,.tech-end {grid-template-columns:100%;gap:36px}
+ .technology .tech-hero {padding:56px 0 42px}
+ .technology h1 {font-size:clamp(36px,10vw,68px)}
+ .tech-art {max-width:390px;margin:auto}
+ .tech-end>a {justify-self:start}
+ .technology::before {top:230px;width:135vw}
+ .applications p {padding-left:0}
+}
+@media(prefers-reduced-motion:no-preference){
+ .technology::before,.technology::after {animation:glowDrift 9s ease-in-out infinite alternate}
+ .tech-art .signal {animation:routePulse 4s linear infinite}
+ .tech-art .float {animation:hoverBlock 3s ease-in-out infinite alternate}
+ .tech-art .scan {animation:inspect 2.8s ease-in-out infinite alternate;filter:drop-shadow(0 0 7px #44ffda)}
+ .tech-art .echo {transform-origin:260px 210px;animation:broadcast 3s ease-out infinite}
+ @keyframes glowDrift {to{transform:translate(-7%,4%);opacity:.66}}
+ @keyframes routePulse {to{stroke-dashoffset:-156}}
+ @keyframes hoverBlock {to{transform:translateY(-24px)}}
+ @keyframes inspect {from{transform:translateY(-126px)}to{transform:translateY(126px)}}
+ @keyframes broadcast {from{transform:scale(.75);opacity:.9}to{transform:scale(1.13);opacity:.05}}
+}
+body main.technology > section.tech-hero {background:transparent}

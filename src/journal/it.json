@@ -1,0 +1,185 @@
+[
+  {
+    "slug": "cloud-cost-per-customer",
+    "title": "What does one customer cost in the cloud?",
+    "deck": "Two customers can pay the same subscription and use very different amounts of infrastructure, especially when AI features enter the picture.",
+    "sections": [
+      {
+        "heading": "The export that changed the conversation",
+        "paragraphs": [
+          "Two retail chains buy thirty seats each on the same reporting platform. One opens a dashboard every Monday. The other runs a full export of every store’s sales history every fifteen minutes. Both appear as a single paying account on the finance team’s monthly report.",
+          "Then the company adds a feature that writes a summary of each export using a language model. The product manager asks whether the feature can stay in the standard plan. Engineering can see what the model provider charged. Finance knows the total bill for databases, storage and computing. Nobody can say how much of either bill belongs to the second chain.",
+          "A team could spend months improving its cost tracking before answering that question. There is a quicker starting point. Follow a single export through the product, then decide which parts of its cost would actually change the product decision."
+        ]
+      },
+      {
+        "heading": "Decide what counts as a customer",
+        "paragraphs": [
+          "A retailer with fifty branches might appear as one billing account, fifty workspaces and several hundred users. A change in how branches get registered could halve the reported cost per workspace overnight while leaving the cloud invoice untouched. Agree on the definition before giving a number to the sales team.",
+          "For this example, use a paying account for the subscription decision. Keep a second measure for engineering, the cost of a completed export. The two together help explain whether a particular account is expensive because it runs thousands of jobs or because each job takes unusually long.",
+          "Write down how the calculation treats free trials, internal testing and accounts that join midmonth. Keep the dates consistent across usage reports and invoices. The FinOps Foundation’s guidance on unit economics makes a useful distinction between the measures engineers can influence directly and those that describe a business outcome. Here, one export connects the two."
+        ]
+      },
+      {
+        "heading": "Give shared costs an honest label",
+        "paragraphs": [
+          "Consider an illustrative month with a cloud bill of ₹120,000 and 100 paying accounts. The simple average is ₹1,200 per account. Suppose the team can trace ₹80,000 directly to individual accounts through usage records. That leaves ₹40,000 for a shared database, monitoring and capacity kept available for sudden increases in traffic.",
+          "The second retailer accounts for ₹3,600 of directly measured costs. Splitting the shared pool evenly adds ₹400, putting the total at ₹4,000. If the team allocates that entire pool according to database activity and the retailer generated eight percent of that activity, the share rises to ₹3,200. Now the same retailer costs ₹6,800 on paper.",
+          "Which figure should a product manager use? An even split can make sense for a common platform fee. Database activity might explain the cost of extra computing capacity. It tells us little about a fixed monitoring subscription. Separate the pool into a few meaningful categories and record why each allocation rule was chosen.",
+          "Keep the measured amount visible next to the estimate. If changing a reasonable assumption would change whether the feature stays in the plan, that uncertainty deserves attention before anyone changes a customer’s price."
+        ]
+      },
+      {
+        "heading": "Trace the expensive part of the journey",
+        "paragraphs": [
+          "When an export begins, give it a job identifier and associate that identifier with the billing account in an internal usage record. Carry the job identifier through the queue, the database query, the file creation step and the summary request. A retry should retain its connection to the original job.",
+          "Record the resources each step consumes. For a model call, that might include the model version, input and output token counts and the price that applied on that date. For file delivery, record the size of the transfer and where it went. Leave the customer’s actual sales figures out of the cost report.",
+          "Now look at jobs that never reached the customer. A failed export can still incur a database charge. An automatic retry can generate a second summary. If the dashboard counts successful jobs alone, the most useful opportunity to reduce waste may disappear from view.",
+          "Check the totals against the invoice and leave a visible category for costs the team cannot yet explain. A gap can point to a job that lost its account identifier or a discount that took effect halfway through the month."
+        ]
+      },
+      {
+        "heading": "Test the decision before changing the plan",
+        "paragraphs": [
+          "Go back to the retailer running an export every fifteen minutes. Ask the customer why. Perhaps a warehouse screen needs a current order count, while the purchasing team reads a written summary only once a day. The existing software bundles those two needs into a single expensive operation.",
+          "Offer a small trial. Update the count whenever the source data changes and prepare the written summary once each morning. Give the purchasing team a way to request another summary when it needs one. Track freshness, successful deliveries, daily model calls and support requests over a typical trading cycle.",
+          "There is a final wrinkle. Cutting database activity may free capacity on a machine the company has already paid for. Finance may see no immediate reduction in the current bill. Engineering can still show how many additional accounts the same infrastructure could support before the next upgrade.",
+          "Revisit the numbers when the model provider changes its pricing or a new customer starts using the export feature differently. Put the date and the name of the person responsible for that review beside the calculation.",
+          "At the next product meeting, bring the cost range, the usage pattern and the trial results. The retailer may be perfectly happy with a better dashboard and fewer summaries. A simple question about a monthly invoice has uncovered a product improvement that a blanket usage cap would have missed."
+        ]
+      }
+    ],
+    "sources": [
+      {
+        "title": "FinOps Foundation — Unit Economics",
+        "url": "https://www.finops.org/framework/capabilities/unit-economics/"
+      },
+      {
+        "title": "FinOps Foundation — Allocation",
+        "url": "https://www.finops.org/framework/capabilities/allocation/"
+      }
+    ]
+  },
+  {
+    "slug": "backup-recovery-drills",
+    "title": "Could your team run the business from a backup?",
+    "deck": "A recovery drill can reveal the gap between restoring a database and completing the first real task after an outage.",
+    "sections": [
+      {
+        "heading": "A booking with no ticket",
+        "paragraphs": [
+          "Picture a ticketing service preparing for its busiest weekend. The operations team has scheduled nightly database backups, and every recent job shows a green tick. For a rehearsal, an engineer restores the latest copy into a separate environment. The booking table looks healthy. A colleague opens a booking and clicks the button to download a ticket.",
+          "The screen shows an empty rectangle. The ticket was a PDF stored separately, and the restored database contains only a reference to that file. Nobody included the document store in the rehearsal. The database team has met its target. The person waiting at the venue would still be standing outside.",
+          "A small exercise like this can teach a team something that a month of successful backup reports cannot. It tells everyone exactly where the business process stops. That gives the next rehearsal a clear purpose and the team a specific place to start."
+        ]
+      },
+      {
+        "heading": "Write a test that a colleague can judge",
+        "paragraphs": [
+          "Ask someone who regularly uses the product to finish the sentence “We can reopen when…” For the ticketing service, the answer might be that venue staff can find an existing booking, retrieve its ticket and record admission once. A second scan must show that the ticket has already been used.",
+          "Turn that sentence into a short acceptance test. Prepare a handful of authorised test bookings covering a standard ticket, a cancellation and a group booking with one person already admitted. Record what the venue staff should see for each. Keep the expected results somewhere the exercise team can reach independently.",
+          "Agree on two time limits with the business owner. The recovery time objective describes how long the service can remain unavailable. The recovery point objective describes how much recent data the business can afford to lose, measured in time. The venue might accept a longer interruption on Tuesday morning than it would shortly before the doors open on Saturday.",
+          "Write the assumptions down. A promise to restore yesterday’s data in an hour leaves a difficult question about tickets sold this morning. Put someone in charge of deciding how those customers would be handled."
+        ]
+      },
+      {
+        "heading": "Build a safe place to rehearse",
+        "paragraphs": [
+          "Prepare an isolated environment with enough capacity for the test. Give it separate credentials, restrict access to authorised people and agree on when the restored data will be removed. Use synthetic records where they can answer the question. If the exercise requires sensitive production data, involve the people responsible for its protection before copying anything.",
+          "Pay special attention to outgoing connections. A restored booking service may have a queue of messages waiting to go out. Redirect email and text notifications to test destinations. Disable live payment connections and use simulated admission devices. Check those boundaries before starting any background workers.",
+          "Give the exercise to a colleague who did not write the recovery guide. Ask the author to observe and note every question. A vague instruction like “get the configuration from the usual place” becomes obvious as soon as someone else tries to follow it. Record who grants access and how the team can reach that person during an interruption."
+        ]
+      },
+      {
+        "heading": "Follow both clocks through the exercise",
+        "paragraphs": [
+          "Consider a rehearsal that starts with a simulated outage at ten in the morning. The team selects a recovery point, prepares infrastructure and restores the database by ten thirty. The documents become available at ten fifty. A venue supervisor completes the admission test at eleven fifteen. The full exercise has taken seventy-five minutes.",
+          "Now check the newest confirmed booking the supervisor can actually use. Suppose it was created at nine forty. That leaves a twenty-minute gap before the simulated interruption. Look for other gaps inside the restored period too. A document store and a database captured at different times can leave earlier orders with missing attachments even when the most recent order looks fine.",
+          "Record the timestamps of each step. If the target was one hour, the team needs to recover fifteen minutes. It might find that requesting temporary access took longer than restoring the database. That observation could change which improvement gets funded first.",
+          "AWS documents a way to run a validation workflow after a restore test completes. A team could use that opportunity to open a sample file, compare it with an expected result and flag a missing document automatically. Keep a separate check for the experience venue staff actually see on their devices."
+        ]
+      },
+      {
+        "heading": "Give the next rehearsal a harder question",
+        "paragraphs": [
+          "Send a short account of the exercise to the people who own the service. Include the recovery point used, the time the first complete transaction succeeded, any unresolved gaps and the person responsible for each change. Attach the acceptance test so another team can repeat it.",
+          "Schedule a follow-up while the details are fresh. For the ticketing service, the next test might include a booking cancelled just before the simulated interruption. Restoring an old copy could make the ticket look valid again. Ask the team to show how it would identify and resolve that discrepancy before admission resumes.",
+          "Rotate the scenario as the product changes. A new identity provider, document format or messaging service can introduce a dependency that an earlier drill never exercised. An automated check can run frequently, while a broader rehearsal can bring support, engineering and venue operations together ahead of a major event.",
+          "Finally, confirm that the rehearsal environment has been removed, temporary access has expired and the team has kept only the evidence needed for its review.",
+          "The most informative line in the final report may be a simple one. A supervisor found the booking, opened the correct ticket and recorded admission, and the second scan returned the expected warning. Now everyone knows what the recovery time means."
+        ]
+      }
+    ],
+    "sources": [
+      {
+        "title": "AWS Well-Architected Framework — Periodic recovery testing",
+        "url": "https://docs.aws.amazon.com/aws-backup/latest/devguide/restore-testing-validation.html"
+      },
+      {
+        "title": "AWS Backup — Restore testing validation",
+        "url": "https://docs.aws.amazon.com/wellarchitected/latest/reliability-pillar/rel_backing_up_data_periodic_recovery_testing_data.html"
+      }
+    ]
+  },
+  {
+    "slug": "observability-overload",
+    "title": "Why did every dashboard miss the slow checkout?",
+    "deck": "A closer look at alert fatigue, missing traces and the signals that help an engineer decide what to do first.",
+    "sections": [
+      {
+        "heading": "Six alerts and one customer complaint",
+        "paragraphs": [
+          "A shop launches a weekend promotion. At nine in the morning, a support agent forwards a screen recording. A customer taps the order button, waits through a spinning wheel and eventually gets a confirmation. The customer has repeated the tap twice because the page gave no indication that the first one worked.",
+          "The engineer on duty opens the monitoring system. Six alerts have already arrived about processor load, a growing queue and several restarted workers. The dashboard for the order service shows quick responses. The payment provider reports normal operations. Every component seems to have a plausible explanation for its own behaviour.",
+          "Where would you start? In this example, the most useful clue is the time between the first tap and the visible confirmation. The monitoring system has plenty of information about the machines involved. It has no measure of that interval."
+        ]
+      },
+      {
+        "heading": "Draw a boundary around the customer’s wait",
+        "paragraphs": [
+          "Sketch the journey with a support colleague. The browser sends a request. The order service acknowledges it, then puts work on a queue. A worker reserves the inventory. The browser checks periodically for a completed order and finally displays the confirmation. Each step has a different owner and a different clock.",
+          "A fast acknowledgement tells you exactly how quickly the order service accepted work. It says little about the time that work spent waiting for a worker. A browser that checks for updates only occasionally can add another delay even after the order is ready.",
+          "Measure the elapsed time in the browser from the first tap to the confirmation appearing. Count attempts that time out or finish with an error separately. A customer who closes the tab may leave no final event, so compare the number of starts with the number of known outcomes and investigate the gap.",
+          "Review the slow end of the distribution alongside the typical experience. A small group using an older app release might wait far longer than everyone else. Break the view down by app version and checkout path before deciding whether the problem is widespread."
+        ]
+      },
+      {
+        "heading": "Decide which signal earns an interruption",
+        "paragraphs": [
+          "Google’s Site Reliability Engineering book describes how monitoring can help distinguish a visible symptom from its potential causes. Apply that distinction during a quiet hour with the team that carries the pager. Put the last few weeks of alerts on a shared screen and pick one incident.",
+          "For each notification, ask what the recipient could do at that moment. A warning about queue depth might give an operator enough time to bring extra workers online before a backlog spreads. If the system already handles that routinely and the queue drains on its own, the same notification could go into an operations report.",
+          "Write a short message for the alert that deserves immediate attention. Name the affected journey, describe the recent change, link to a relevant view and identify the team with authority to act. Include the first check that helped during the last incident. An engineer reading the message on a phone should be able to decide where to look next.",
+          "Before retiring an alert, run the proposed rule against earlier incidents. Check whether it would have caught a problem during a quieter period when only a handful of customers were online. A percentage calculated from very few attempts can swing dramatically after a single failure."
+        ]
+      },
+      {
+        "heading": "Keep a few complete stories",
+        "paragraphs": [
+          "A trace connects the steps of an individual request across services. To follow the checkout, the team needs that connection to survive the queue. Ask an engineer to select a test order and show where its work started, how long it waited and which worker eventually picked it up.",
+          "Collecting every detail for every request can be expensive. OpenTelemetry describes two places to make a sampling decision. Head sampling chooses near the start of a trace. Tail sampling waits for more information, which can help a team retain examples of slow or failed requests. Waiting requires memory and processing capacity in the collection system.",
+          "A useful trial might keep a random sample of ordinary checkouts alongside selected slow traces. The ordinary examples give engineers a comparison when a slow order appears. Check whether an earlier sampling rule has already discarded the information the later rule needs. A collector cannot recover a trace it never received.",
+          "Keep a separate count of all measured checkout attempts for reporting. A collection deliberately weighted toward slow transactions can give a misleading impression of how often those transactions occur. Also check that traces contain only the operational details needed for diagnosis. Shipping addresses and payment details have no place in this investigation."
+        ]
+      },
+      {
+        "heading": "Replay the promotion",
+        "paragraphs": [
+          "Return to the weekend shop. In a test environment, run a promotion with a mixture of ordinary baskets and discounted items. Follow a slow order and a quick one through the same screens. Suppose the discounted basket waits behind a large batch of price updates while an ordinary order moves through immediately.",
+          "The team can now test a specific proposal. Give interactive orders their own queue, reserve some worker capacity for price updates and run the exercise again. Check how long shoppers wait and how quickly updated prices reach the catalogue. A checkout improvement that leaves the catalogue hours behind would create a new problem for support.",
+          "At the next incident review, count the alerts that prompted distinct decisions. Ask the support agent to replay the recording beside the new customer journey view. Can the engineer see the delay, find a representative trace and explain the next step without opening a dozen unrelated dashboards?",
+          "That short rehearsal gives the monitoring team a practical test for any new signal. If it changes what someone can see, decide or do during an interruption, it has earned a place on the screen."
+        ]
+      }
+    ],
+    "sources": [
+      {
+        "title": "OpenTelemetry — Sampling",
+        "url": "https://opentelemetry.io/docs/concepts/sampling/"
+      },
+      {
+        "title": "Google Site Reliability Engineering — Monitoring Distributed Systems",
+        "url": "https://sre.google/sre-book/monitoring-distributed-systems/"
+      }
+    ]
+  }
+]

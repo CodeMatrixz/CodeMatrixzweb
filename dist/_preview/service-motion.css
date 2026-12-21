@@ -1,0 +1,86 @@
+/* Edge lighting for the two service indexes. */
+body main :is(section:has(> #title-service-1),div.min-h-screen:has(> section:nth-child(2) .group > a[href="/services/software-development"])) {
+  position:relative;
+  isolation:isolate;
+  overflow:clip;
+  background:
+    radial-gradient(ellipse 38% 56% at 0 35%,#0352469e,transparent),
+    radial-gradient(ellipse 36% 55% at 100% 67%,#07635487,transparent),
+    radial-gradient(circle,#4ccdb124 .8px,transparent 1px) center/25px 25px,
+    #040f0f;
+}
+:is(section:has(> #title-service-1),div.min-h-screen:has(> section:nth-child(2) .group > a[href="/services/software-development"]))::before,
+:is(section:has(> #title-service-1),div.min-h-screen:has(> section:nth-child(2) .group > a[href="/services/software-development"]))::after {
+  content:"";position:absolute;pointer-events:none;z-index:-1;
+  top:-9%;left:0;width:clamp(300px,37%,800px);height:118%;
+  background:url("/_preview/service-fibers.svg") center/100% 100% no-repeat;
+  mask-image:linear-gradient(to right,#000 8%,#000b 32%,transparent 85%);
+  transform-origin:left center;
+  transform:translateY(0) scaleX(1);
+}
+:is(section:has(> #title-service-1),div.min-h-screen:has(> section:nth-child(2) .group > a[href="/services/software-development"]))::after {
+  left:auto;right:0;rotate:180deg;transform-origin:center;
+  animation-delay:-6s;animation-direction:reverse;
+}
+body main section:has(> #title-service-1) > a {position:relative;text-shadow:0 2px 12px #04100fe6,0 0 26px #04100f}
+body main div.min-h-screen:has(> section:nth-child(2) .group > a[href="/services/software-development"]) > section:first-child {
+  background:radial-gradient(ellipse at 50% 30%,#13625340,transparent 68%);
+  padding-top:clamp(116px,10vw,158px);
+}
+body main section:has(.group > a[href="/services/software-development"]) .group > a[href^="/services/"] {
+  background:linear-gradient(135deg,#0b2724fa,#071715fa);
+  border-color:#256256ab;
+  box-shadow:0 12px 35px #00161155;
+}
+body main section:has(.group > a[href="/services/software-development"]) .group > a[href^="/services/"]:is(:hover,:focus-visible) {
+  border-color:#48cfb4;
+  box-shadow:0 10px 36px #05b89a24;
+}
+@media(min-width:1024px) {
+  body main section:has(.group > a[href="/services/software-development"]) .grid.grid-cols-1 {grid-template-columns:repeat(6,minmax(0,1fr))}
+  body main section:has(.group > a[href="/services/software-development"]) .grid.grid-cols-1 > .group {grid-column:span 2}
+  body main section:has(.group > a[href="/services/software-development"]) .grid.grid-cols-1 > .group:nth-child(4) {grid-column:2/span 2}
+}
+@media(prefers-reduced-motion:no-preference) {
+  :is(section:has(> #title-service-1),div.min-h-screen:has(> section:nth-child(2) .group > a[href="/services/software-development"]))::before,
+  :is(section:has(> #title-service-1),div.min-h-screen:has(> section:nth-child(2) .group > a[href="/services/software-development"]))::after {
+    animation-name:service-tide;animation-duration:13s;animation-timing-function:ease-in-out;animation-iteration-count:infinite;
+  }
+  @keyframes service-tide {
+    0%,100% {transform:translateY(-4%) scaleX(.92);opacity:.72}
+    50% {transform:translateY(4%) scaleX(1.09);opacity:1}
+  }
+}
+@media(max-width:760px) {
+  :is(section:has(> #title-service-1),div.min-h-screen:has(> section:nth-child(2) .group > a[href="/services/software-development"]))::before,
+  :is(section:has(> #title-service-1),div.min-h-screen:has(> section:nth-child(2) .group > a[href="/services/software-development"]))::after {
+    width:43%;background-size:100% min(100%,750px);background-repeat:repeat-y;
+  }
+}
+
+/* Let the same service fibers and dot grid run all the way to the footer. */
+body main div.min-h-screen:has(> section:nth-child(2) .group > a[href="/services/software-development"]) > section.bg-white:last-child {
+  background:radial-gradient(ellipse 65% 70% at 50% 110%,#0ab59e38,transparent),
+             radial-gradient(ellipse 40% 55% at 0 80%,#0da48c27,transparent);
+  padding:clamp(56px,6vw,104px) 5% clamp(74px,8vw,128px);
+  isolation:isolate;
+}
+body main div.min-h-screen:has(> section:nth-child(2) .group > a[href="/services/software-development"]) > section:last-child::before {
+  content:"";position:absolute;pointer-events:none;z-index:-1;
+  inset:auto -8% -4%;height:53%;
+  background:url("/_preview/service-horizon.svg") center bottom / 100% 100% no-repeat;
+  mask-image:linear-gradient(to top,black 16%,transparent 98%);
+}
+body main div.min-h-screen:has(> section:nth-child(2) .group > a[href="/services/software-development"]) > section:last-child h2 {
+  font-size:clamp(32px,8.5vw,144px);letter-spacing:-.035em;
+  text-shadow:0 3px 28px #021310a8;
+}
+body main div.min-h-screen:has(> section:nth-child(2) .group > a[href="/services/software-development"]) > section:last-child a[href="/contact"] {
+  display:block;border-radius:999px;background:#05211f;box-shadow:0 0 0 1px #49efd597,0 8px 36px #08dfb82b;
+}
+@media(prefers-reduced-motion:no-preference) {
+  body main div.min-h-screen:has(> section:nth-child(2) .group > a[href="/services/software-development"]) > section:last-child::before {
+    animation:service-horizon 11s ease-in-out infinite alternate;
+  }
+  @keyframes service-horizon {from{transform:translateX(-4%)}to{transform:translateX(4%) scaleY(1.12)}}
+}

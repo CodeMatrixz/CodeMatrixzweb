@@ -1,0 +1,42 @@
+{
+  "name": "Code Matrixz",
+  "source": "https://www.codematrixz.com/",
+  "email": "info@codematrixz.com",
+  "consultationEmail": "contact@codematrixz.com",
+  "supportEmail": "support@codematrixz.com",
+  "phone": "+917200006850",
+  "phoneDisplay": "+91 72000 06850",
+  "services": {
+    "software-development": "Software Development",
+    "web-mobile": "Web & Mobile Apps",
+    "ai-automation": "AI & Automation",
+    "cloud-services": "Cloud Services",
+    "enterprise-solutions": "Enterprise Solutions",
+    "iot": "IoT Solutions",
+    "data-analytics": "Data Analytics",
+    "cybersecurity": "Cybersecurity",
+    "devops": "DevOps & CI/CD",
+    "consultation": "General Consultation",
+    "other": "Other"
+  },
+  "offices": [
+    "No. 2, Ram Nagar, Velachery, Chennai, Tamil Nadu, India",
+    "S.S. Colony, Madurai, Tamil Nadu, India"
+  ],
+  "hours": "Mon–Fri 9:00 AM–5:00 PM · Sat 10:00 AM–4:00 PM · Sun closed",
+  "social": {
+    "linkedin": "https://www.linkedin.com/in/code-matrixz-3a22983a8/?trk=public-profile-join-page",
+    "instagram": "https://www.instagram.com/codematrixz/",
+    "facebook": "https://www.facebook.com/profile.php?id=61586890630533",
+    "twitter": "",
+    "youtube": "https://www.youtube.com/channel/UCiX7NvRUsSiERo9AUo4g6PQ"
+  },
+  "positions": [
+    "Senior Full-Stack Developer",
+    "AI/ML Engineer",
+    "UI/UX Designer",
+    "DevOps Engineer",
+    "Product Manager",
+    "Cybersecurity Specialist"
+  ]
+}

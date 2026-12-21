@@ -1,0 +1,77 @@
+[
+  {
+    "slug": "ai-agent-purchases",
+    "title": "Who approved the AI agent’s purchase?",
+    "deck": "When a shopping agent finds a better deal, even a small change at checkout can take it outside the buyer’s instructions.",
+    "sections": [
+      {
+        "heading": "A good deal with one expensive detail",
+        "paragraphs": [
+          "Imagine you run a small design studio. On Monday you ask a shopping assistant to buy six identical monitors before the team moves offices. You give it a budget of ₹90,000, including delivery. You specify the model, the delivery address and a deadline of Friday. Then you get on a train and lose your connection.",
+          "",
+          "The assistant finds the monitors for ₹84,000. At checkout the seller offers express shipping to meet your deadline. The new total is ₹89,400. The assistant accepts. Everything looks right until the confirmation email arrives. Express shipping included a free trial of a business membership that renews every month.",
+          "",
+          "Would you have accepted that offer? Perhaps. Did you give a piece of software permission to commit your studio to a subscription? That question is harder to answer from a receipt that shows six screens and a total below the limit.",
+          "",
+          "This is a design problem facing teams building shopping agents. A payment can pass the usual checks while the purchase still departs from what the customer wanted. The gap opens wherever the terms can change between a conversation and the final click."
+        ]
+      },
+      {
+        "heading": "What should the buyer see before walking away?",
+        "paragraphs": [
+          "A useful starting point is the screen the studio owner sees just before handing over control. It might say, “Buy six new monitors of this model from one supplier. Pay up to ₹90,000 once, including tax and shipping. Deliver all six to the new office by Friday. Ask me before accepting any other commitment.”",
+          "",
+          "Each clause gives the software a test it can run later. The word “once” matters. So does “all six”. A seller offering five now and one next month has a product match and a delivery problem. A buyer who needs six identical workstations might reasonably prefer to wait for another supplier.",
+          "",
+          "Give the owner a way to edit those conditions separately. Someone who changes the delivery deadline should be able to keep the budget and other limits intact. And give the instruction an expiry time. An order placed after the office move may have little value, even at a great price.",
+          "",
+          "Some preferences are harder to pin down. “A reputable seller” could mean a distributor on an approved list, a store with a physical address or simply a merchant the owner has used before. If a preference could determine whether money changes hands, a short question up front can save an awkward conversation later."
+        ]
+      },
+      {
+        "heading": "Compare the final offer with the original request",
+        "paragraphs": [
+          "One approach comes from Google’s Agent Payments Protocol, or AP2. Its launch description uses signed records called mandates to capture instructions and approvals. It distinguishes what a customer originally asked for from a particular basket of goods the customer reviewed. That distinction gives product teams a useful way to think about their own checkout flows.",
+          "",
+          "For the studio, the original instruction belongs in one record. The seller’s final offer belongs in another. The second record needs the exact product identifiers, quantities, shipping terms, total and any future charges. If the seller changes the offer after a review, the software needs to check the revised version before proceeding.",
+          "",
+          "A signature can help establish which version someone approved. It cannot supply a missing term. Suppose the checkout page mentions the membership in a side panel while the merchant’s order data only includes the price of shipping. A comparison based on the price alone would pass.",
+          "",
+          "An engineering team could make recurring charges a required field with three possible answers. The seller confirms there are none, the seller supplies the details, or the answer is unknown. That third answer gives the assistant a reason to pause. It also tells the team exactly what information is missing from a merchant integration."
+        ]
+      },
+      {
+        "heading": "Make interruptions worth the customer’s time",
+        "paragraphs": [
+          "A request for approval should explain what changed. Picture a notification that reads, “Friday delivery now requires a membership. It costs ₹499 a month after a free trial. Standard shipping arrives Monday. Would you like to see another seller?”",
+          "",
+          "That gives the buyer a decision they can make on a phone. A generic “Confirm purchase” button would force them to reconstruct the order while standing on a station platform. If they never respond, the assistant can let the offer expire and explain why the order remains open.",
+          "",
+          "There is a cost to asking too often. A buyer who has already approved any delivery charge within the total budget may find repeated questions about minor shipping changes irritating. Keep a record of which conditions triggered each interruption. A long list of prompts about details the buyer already settled is a clue that the rules need work."
+        ]
+      },
+      {
+        "heading": "Rehearse the complaint before launch",
+        "paragraphs": [
+          "Give a support colleague three sample orders and the same tools they would have on a normal shift. In the first order, the assistant accepted a one-time delivery upgrade. In the second, it stopped at a subscription. In the third, the customer withdrew permission just as the seller sent an updated offer.",
+          "",
+          "Ask the colleague to explain each outcome without reading a full private conversation. Can they see the relevant instruction, the final offer, the time of the last check and the receipt? Can they tell whether the seller had already accepted the order when the cancellation arrived? That last question may require a merchant reference and a timeline from two systems.",
+          "",
+          "A practical first release could cover one supplier, a small catalogue and one-time purchases. Track how often an offer changes, how often information is missing and which completed orders customers later question. Read those examples alongside the number of successful checkouts.",
+          "",
+          "The most informative test may be a perfectly ordinary bargain. Save the studio a few hundred rupees, keep every visible total under budget and quietly change one future obligation. Does the software know when to hand the decision back?"
+        ]
+      }
+    ],
+    "sources": [
+      {
+        "title": "Google Cloud · Agent Payments Protocol",
+        "url": "https://cloud.google.com/blog/products/ai-machine-learning/announcing-agents-to-payments-ap2-protocol"
+      },
+      {
+        "title": "BIS · A supervisory perspective on innovation, resilience and public trust",
+        "url": "https://www.bis.org/speeches/20261215-supervisory-perspective-innovation-resilience-and-public-trust"
+      }
+    ]
+  }
+]

@@ -1,0 +1,35 @@
+/* A single surface beneath the homepage sections. The hero and CTA
+   continue to paint their own opaque backgrounds above this layer. */
+body main.flex-grow:has(> .mx-cover > matrix-field) {
+  background: #050b0e;
+}
+body main.flex-grow:has(> .mx-cover > matrix-field)::before {
+  content: "";
+  position: absolute;
+  inset: 100svh 0 0;
+  z-index: -1;
+  pointer-events: none;
+  background:
+    url("/_preview/home-stream.svg") center top / 100% 960px repeat-y,
+    radial-gradient(circle, #58e8c51a .8px, transparent 1px) center top / 26px 26px,
+    linear-gradient(110deg, #05201d, transparent 48%, #05201d),
+    linear-gradient(90deg, #06241f, #050e10 32%, #050e10 68%, #06241f);
+  mask-image: linear-gradient(transparent, black 240px, black calc(100% - 55svh), transparent);
+}
+body main.flex-grow:has(> .mx-cover > matrix-field) > :is(.mx-cover.bg-transparent, section.bg-white, section.bg-brand-paper, #Execution),
+body main.flex-grow:has(> .mx-cover > matrix-field) #how-we-work {
+  background: transparent !important;
+}
+body main.flex-grow:has(> .mx-cover) section:has(> #title-service-1)::before,
+body main.flex-grow:has(> .mx-cover) section:has(> #title-service-1)::after {
+  content: none;
+  animation: none;
+}
+@media (prefers-reduced-motion: no-preference) {
+  body main.flex-grow:has(> .mx-cover > matrix-field)::before {
+    animation: home-current 90s linear infinite;
+  }
+  @keyframes home-current {
+    to { background-position: center 960px, center top, 0 0, 0 0; }
+  }
+}

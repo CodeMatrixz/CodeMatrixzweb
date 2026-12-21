@@ -1,0 +1,51 @@
+/* Static, repeating edge detail keeps the surface continuous through sticky sections. */
+html {scroll-behavior:auto !important}
+body main.flex-grow > div.font-body.text-brand-navy.bg-white.select-none {
+  background:
+    radial-gradient(ellipse 55% 520px at 84% 200px, #0abb9638, transparent),
+    radial-gradient(ellipse 58% 420px at 45% 100%, #0fa78b40, transparent),
+    url("/_preview/home-stream.svg") center top / 100% 900px repeat-y,
+    radial-gradient(circle, #5cfada21 .9px, transparent 1.1px) center top / 26px 26px,
+    radial-gradient(ellipse 38% 48% at 0% 40%, #08857440, transparent) left top / 100% 1100px repeat-y,
+    radial-gradient(ellipse 36% 49% at 100% 56%, #0b8f783d, transparent) right top / 100% 1100px repeat-y,
+    linear-gradient(90deg,#06221f,#040e10 32%,#040e10 68%,#05201e) !important;
+}
+body main.flex-grow > div.font-body.text-brand-navy.select-none > section {
+  background:transparent !important;
+}
+/* Keep the moving edge artwork on the overview and the lighter surface on detail pages. */
+body main.flex-grow > div.font-body.min-h-screen.text-brand-navy.bg-white {
+  background:radial-gradient(ellipse 45% 50% at 0 35%,#03524688,transparent),
+    radial-gradient(ellipse 40% 48% at 100% 67%,#07635477,transparent),
+    radial-gradient(circle,#4ccdb124 .8px,transparent 1px) center/25px 25px,
+    #040f0f !important;
+}
+body main.flex-grow > div.font-body.min-h-screen::before,
+body main.flex-grow > div.font-body.min-h-screen::after {
+  width:clamp(180px,36%,600px);
+  background-size:100% 930px;
+  background-repeat:repeat-y;
+}
+body main.flex-grow > div.font-body #solutions {scroll-margin-top:96px}
+@media(max-width:760px) {
+  body main.flex-grow > div.font-body.min-h-screen section:first-child h1 {
+    font-size:clamp(28px,8.6vw,48px);line-height:1.16;text-wrap:balance
+  }
+  body main.flex-grow > div.font-body.min-h-screen::before,
+  body main.flex-grow > div.font-body.min-h-screen::after {background-size:100% 700px}
+}
+@media(prefers-reduced-motion:reduce) {
+  body main.flex-grow > div.font-body.min-h-screen :is(h1,h1+p,.grid>.group) {transform:none!important}
+}
+body main.flex-grow > div.font-body section > .absolute.rounded-full[class*="blur-"] {
+  display:none;
+}
+body main.flex-grow > div.font-body [class*="backdrop-blur"] {
+  backdrop-filter:none;
+  -webkit-backdrop-filter:none;
+}
+@media (max-width: 760px) {
+  body main.flex-grow > div.font-body.text-brand-navy.bg-white.select-none {
+    background-size:auto,auto,100% 560px,22px 22px,100% 700px,100% 700px,auto !important;
+  }
+}

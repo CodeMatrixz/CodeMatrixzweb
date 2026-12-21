@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100" preserveAspectRatio="none" fill="none">
+  <style>
+    @media (prefers-reduced-motion:no-preference) {
+      .pulse { animation: flow 5s linear infinite }
+      @keyframes flow { to { stroke-dashoffset:-200 } }
+    }
+  </style>
+  <g stroke="#57ffdc" stroke-linecap="round" stroke-dasharray="14 186">
+    <rect class="pulse" x="25" y="25" width="50" height="50" stroke-width="1.65" opacity=".12"/>
+    <rect class="pulse" x="25" y="25" width="50" height="50" stroke-width=".5"/>
+  </g>
+</svg>

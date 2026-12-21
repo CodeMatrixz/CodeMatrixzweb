@@ -1,0 +1,23 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 145" role="img" aria-label="Code Matrixz">
+<g stroke="#3ce9df" stroke-width="5.5" stroke-linecap="round" stroke-linejoin="round" fill="none">
+  <path fill="#061718" stroke="none" d="M10 38 66 5 106 26V120L65 140 10 109Z"/>
+  <path d="M10 56V38L41 20 66 5 102 26 87 40 M24 58V46L41 36V20 M53 30 66 22 91 36 M9 73H40V55L66 39 79 47
+           M10 73V109L34 122 M24 91V101L41 111V126L66 140 103 119 83 106 M41 111 66 124 89 110 M40 73V90L66 105 78 98
+           M56 91V65L81 87 M77 70 103 46V99L89 91V76"/>
+  <g fill="#c2fffa" stroke-width="4">
+   <circle cx="41" cy="20" r="6"/><circle cx="102" cy="26" r="6"/><circle cx="10" cy="73" r="6"/><circle cx="41" cy="126" r="6"/><circle cx="103" cy="119" r="6"/>
+  </g>
+</g>
+<g transform="translate(10 0)"><g fill="none" stroke="#f3fcfa" stroke-width="6.5" stroke-linecap="round" stroke-linejoin="round">
+  <path d="M146 57H128Q117 57 117 72T128 87H146
+  M164 57H174Q184 57 184 72T174 87H164Q154 87 154 72T164 57Z
+  M193 57V87H208Q222 87 222 72T208 57Z
+  M257 57H231V87H257M231 72H253
+  M277 87V57L293 75 309 57V87
+  M317 87L334 57 351 87M323 78H345
+  M351 57H381M366 57V87
+  M389 87V57H409A8 8 0 0 1 409 73H389M402 73L417 87
+  M427 57V87 M437 57L462 87 M472 57H497L472 87H497"/>
+  <path stroke="#19dacf" stroke-width="8" d="M436 88L463 56"/>
+</g></g>
+</svg>
