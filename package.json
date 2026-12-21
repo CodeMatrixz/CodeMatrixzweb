@@ -1,0 +1,8 @@
+{
+  "name":"code-matrixz-vercel",
+  "private":true,
+  "type":"module",
+  "engines":{"node":"24.x"},
+  "scripts":{"test":"node test.mjs","start":"node local.mjs"},
+  "dependencies":{"pg":"^8.16.3"}
+}

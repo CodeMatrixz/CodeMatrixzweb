@@ -1,37 +1,26 @@
-// Run with Node.js 24. This helper never reads production credentials.
 import {createServer} from 'node:http'
-import {DatabaseSync} from 'node:sqlite'
-import {readFileSync, mkdtempSync, rmSync, readdirSync} from 'node:fs'
-import {execFileSync} from 'node:child_process'
-import {join} from 'node:path'
-import {fileURLToPath,pathToFileURL} from 'node:url'
+import {readFileSync,readdirSync} from 'node:fs'
+import {fileURLToPath} from 'node:url'
 import assert from 'node:assert/strict'
-
+import {handle} from './lib/handler.js'
+import {memoryDB} from './test-db.mjs'
+import {extname} from 'node:path'
 process.chdir(fileURLToPath(new URL('.',import.meta.url)))
-const tmp = mkdtempSync(join(process.cwd(),'matrixz-'))
-let worker
-try {
-  const dest=join(tmp,'worker.mjs')
-  execFileSync(process.env.PYTHON || (process.platform==='win32'?'python':'python3'),
-    ['-X','utf8','scripts/package-site.py',join(tmp,'site.tar.gz'),'--worker-copy',dest],{stdio:'inherit'})
-  worker=(await import(pathToFileURL(dest).href)).default
-} finally { rmSync(tmp,{recursive:true,force:true}) }
-
-const db=new DatabaseSync(':memory:')
-db.exec(readFileSync('drizzle/0001_business_intake.sql','utf8'))
-const DB={
-  prepare:sql=>({bind:(...values)=>()=>db.prepare(sql).run(...values)}),
-  batch(operations){
-    db.exec('BEGIN')
-    try {
-      const results=operations.map(run=>run())
-      db.exec('COMMIT')
-      return results
-    } catch(error) {db.exec('ROLLBACK');throw error}
-  }
-}
 const origin='http://127.0.0.1:8787'
-const run=request=>worker.fetch(request,{DB},{waitUntil:task=>task.catch(console.error)})
+const db=memoryDB()
+const files=new Set(readdirSync('dist',{recursive:true}).map(x=>x.replaceAll('\\','/')))
+const types={html:'text/html; charset=utf-8',js:'text/javascript',css:'text/css',svg:'image/svg+xml',json:'application/json',txt:'text/plain',webp:'image/webp',woff2:'font/woff2',webmanifest:'application/manifest+json',mp3:'audio/mpeg'}
+async function run(request){
+ const path=new URL(request.url).pathname
+ if(path.startsWith('/api/')||path==='/admin'||path.startsWith('/admin/')){
+   const route=path.startsWith('/admin')?'admin':path.slice(5)
+   return handle(route,request,{ADMIN_EMAIL:process.env.LOCAL_ADMIN_EMAIL,ADMIN_PASSWORD:process.env.LOCAL_ADMIN_PASSWORD},db)
+ }
+ let key=decodeURIComponent(path.slice(1)).replace(/\/$/,'')||'index'
+ if(!files.has(key)||files.has(key+'.html')) key+='.html'
+ if(!files.has(key))return new Response('Not found',{status:404})
+ return new Response(readFileSync('dist/'+key),{headers:{'Content-Type':types[extname(key).slice(1)]||'application/octet-stream'}})
+}
 if (process.argv.includes('--check')) {
   const pages=readdirSync('dist',{recursive:true}).filter(x=>x.endsWith('.html'))
   const paths=new Set()
@@ -49,7 +38,7 @@ if (process.argv.includes('--check')) {
     await response.arrayBuffer()
   }
   console.log('Verified',pages.length,'pages and',paths.size,'internal links and assets.')
-  db.close()
+
 } else {
   createServer(async (req,res)=>{
     try {

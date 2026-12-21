@@ -4,3 +4,6 @@
 .dev.vars
 .dev.vars.*
 dist/server/
+
+node_modules/
+.vercel/
